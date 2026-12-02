@@ -4,7 +4,7 @@
 
 The complete integration suite passed: **24 PASS, 0 FAIL, 0 SKIP, 0 BLOCKED**. It ran from 22:25:05–22:25:11 Asia/Kolkata under run prefix `IT-20261202T165505Z-2070EE3D`.
 
-All required workflow behaviors and existing read-only database assertions passed. There are no demonstrated assessment-critical defects. A low static-review concern remains: the active `Reject Conflicting Update` response node does not explicitly configure 409, and its stale-save branch was not reached in this run.
+All tested workflow behaviors and existing read-only database assertions passed. A low static-review concern remains: the active `Reject Conflicting Update` response node does not explicitly configure 409, and its stale-save branch was not reached in this run.
 
 ## Environment and published routes
 
@@ -64,9 +64,9 @@ The exact synthetic request payloads, responses, durations, test assertions, and
 
 The runner independently verified application status, risk, required/completed/current approvals, versions, chronological event ordering, notifications, duplicate prevention, and privacy filtering. T21 ended `APPROVED`, version 4, with exactly one `APPLICATION_APPROVED` event and no rejection event. The concurrent losing request returned 409 via the evaluated-state branch.
 
-## Assessment readiness
+## Project status
 
-**Submission-ready for the assessed functional scope.** All 24 required scenarios passed with database-backed evidence. The only remaining limitation is the unexercised stale-save response branch whose node lacks an explicit 409 setting; set it explicitly before a production hardening phase, but it did not prevent assessment compliance in the executed suite.
+All 24 scenarios passed with database-backed evidence. The only remaining limitation is the unexercised stale-save response branch whose node lacks an explicit 409 setting; set it explicitly before a production hardening phase.
 
 ## Rerun command
 

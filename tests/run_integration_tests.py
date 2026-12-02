@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free integration tests for the Melento onboarding webhooks.
+"""Dependency-free integration tests for the customer onboarding webhooks.
 
 The runner creates only synthetic records whose IDs start with its generated
 run prefix.  Database inspection is read-only and uses the running Compose

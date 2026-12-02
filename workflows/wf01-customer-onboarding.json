@@ -108,7 +108,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       },
@@ -181,7 +181,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       },
@@ -251,7 +251,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       },
@@ -283,7 +283,7 @@
           -112
         ],
         "id": "63234df3-0273-49e0-9066-d6aaab603ae5",
-        "name": "Risk Assessment"
+        "name": "Classify Risk"
       },
       {
         "parameters": {
@@ -334,7 +334,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       }
@@ -435,7 +435,7 @@
         "main": [
           [
             {
-              "node": "Risk Assessment",
+              "node": "Classify Risk",
               "type": "main",
               "index": 0
             }
@@ -460,7 +460,7 @@
           ]
         ]
       },
-      "Risk Assessment": {
+      "Classify Risk": {
         "main": [
           [
             {

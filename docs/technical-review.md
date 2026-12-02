@@ -2,9 +2,9 @@
 
 ## Scope and conclusion
 
-This review is based on read-only inspection of active published n8n workflows, the PostgreSQL schema/migrations, and the live 24-case integration run. All required scenarios passed with independent database assertions: **24 PASS, 0 FAIL**.
+This review is based on read-only inspection of active published n8n workflows, the PostgreSQL schema/migrations, and a 24-case integration run. All scenarios passed with independent database assertions: **24 PASS, 0 FAIL**.
 
-The assessed workflow is functionally submission-ready. The findings below distinguish demonstrated assessment functionality from future production hardening.
+The workflow is functioning as expected for local use. The findings below distinguish demonstrated behavior from future production hardening.
 
 ## Confirmed implementation
 
@@ -34,8 +34,8 @@ The assessed workflow is functionally submission-ready. The findings below disti
 
 The suite verified current state and event history independently of HTTP success responses: statuses, risks, approvers, versions, event ordering, notifications, duplicate prevention, high-risk sequencing, concurrent decisions, and privacy filtering all matched expectations. T21 persisted one final approval event, `APPROVED` status, and version 4 with no conflicting rejection event.
 
-## Assessment readiness
+## Project status
 
-**Ready for assessment submission.** There are no remaining demonstrated assessment-critical defects. The low/medium findings are future production-hardening items and do not invalidate the 24/24 verified assessment result.
+The 24 tested scenarios passed. The low/medium findings are future production-hardening items.
 
 No workflow, schema, or infrastructure change was made during this review.

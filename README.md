@@ -1,8 +1,8 @@
-# Melento Customer Onboarding
+# Customer Onboarding Automation
 
 ## Overview
 
-This project implements an end-to-end customer onboarding workflow for a financial institution. It uses n8n workflows, PostgreSQL, Docker Compose, REST webhooks, and synthetic data only.
+This project is a local customer onboarding workflow built with n8n, PostgreSQL, Docker Compose, and REST webhooks. It uses synthetic data only.
 
 The system validates onboarding applications, verifies required mock documents, assigns a risk level and approval path, persists current state plus audit history, processes approval decisions, and provides a privacy-filtered status API.
 
@@ -119,9 +119,9 @@ The schema file is a database schema reference. Migrations are the reproducible 
 
 The configured workflow exports are in:
 
-- submission/melento-customer-onboarding/workflows/wf01-customer-onboarding.json
-- submission/melento-customer-onboarding/workflows/wf02-approval-processing.json
-- submission/melento-customer-onboarding/workflows/wf03-application-status.json
+- workflows/wf01-customer-onboarding.json
+- workflows/wf02-approval-processing.json
+- workflows/wf03-application-status.json
 
 To set up another local n8n instance:
 
@@ -176,6 +176,6 @@ Prepared Postman files are available in demo/postman. Select the local environme
 - All records, documents, notifications, and approval reasons are synthetic.
 - Notifications are stored as event details; no email is sent.
 - Document verification validates mock document names/presence only.
-- Authentication and authorization are simulated for this assessment.
+- Authentication and authorization are simulated.
 - The stale-version save-conflict branch has not been deterministically fault-injected, although concurrent decision consistency was verified.
-- This is an assessment implementation, not a production banking system.
+- This project is intended for local development and experimentation.

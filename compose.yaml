@@ -1,4 +1,4 @@
-name: melento-onboarding
+name: customer-onboarding-automation
 
 services:
   postgres:

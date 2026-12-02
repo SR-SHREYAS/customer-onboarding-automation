@@ -108,7 +108,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       },
@@ -195,7 +195,7 @@
         "credentials": {
           "postgres": {
             "id": "ODszYyNcyjGCHQ13",
-            "name": "Melento PostgreSQL"
+            "name": "Onboarding PostgreSQL"
           }
         }
       },
