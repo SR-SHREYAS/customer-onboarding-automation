@@ -1,0 +1,19 @@
+{
+  "test_id": "T23",
+  "title": "Notification and audit consistency",
+  "expected": "all five notification event types represented",
+  "status": "PASS",
+  "duration_ms": 112.41,
+  "error": null,
+  "requests": [],
+  "database": {
+    "notification_event_types": [
+      "APPLICATION_APPROVED",
+      "APPLICATION_RECEIVED",
+      "APPLICATION_REJECTED",
+      "CORRECTION_REQUESTED",
+      "DOCUMENTS_MISSING"
+    ],
+    "event_count": 56
+  }
+}

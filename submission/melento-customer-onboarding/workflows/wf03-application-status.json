@@ -1,0 +1,182 @@
+[
+  {
+    "updatedAt": "2026-12-02T16:32:31.894Z",
+    "createdAt": "2026-12-02T14:40:38.260Z",
+    "id": "1RzgwJMPpdLn50uo",
+    "name": "Application Status Retrieval",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "path": "onboarding/applications/:id",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "52ba1d5c-db7a-4995-b76f-659649c8b479",
+        "name": "Receive Status Request",
+        "webhookId": "f53fa49f-4855-4853-b6e8-1bc94d640407"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nSELECT\n    CASE\n        WHEN EXISTS (\n            SELECT 1 FROM applications\n            WHERE application_id = $1\n        ) THEN 1\n        ELSE 0\n    END AS found,\n\n    (\n        SELECT jsonb_build_object(\n            'application_id', application_id,\n            'customer_name', customer_name,\n            'customer_type', customer_type,\n            'requested_product', requested_product,\n            'status', status,\n            'risk_level', risk_level,\n            'missing_documents', missing_documents,\n            'required_approvals', required_approvals,\n            'completed_approvals', completed_approvals,\n            'current_approver', current_approver,\n            'decision_reason', decision_reason,\n            'created_at', created_at,\n            'updated_at', updated_at\n        )\n        FROM applications\n        WHERE application_id = $1\n    ) AS application,\n\n    (\n        SELECT COALESCE(\n            jsonb_agg(\n                jsonb_build_object(\n                    'event_type', event_type,\n                    'previous_status', previous_status,\n                    'new_status', new_status,\n                    'actor', actor,\n                    'details', details - 'recipient',\n                    'created_at', created_at\n                )\n                ORDER BY event_id\n            ),\n            '[]'::jsonb\n        )\n        FROM application_events\n        WHERE application_id = $1\n    ) AS history;\n",
+          "options": {
+            "queryReplacement": "={{ [$json.params.id] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          224,
+          0
+        ],
+        "id": "c8d99ee3-522f-4721-8fac-cac9d0c79567",
+        "name": "Receive Status request",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "53591901-5902-43e2-a41b-5181a0b53a1b",
+                "leftValue": "={{ $json.found }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          448,
+          0
+        ],
+        "id": "39e32bdb-da00-447a-b0b2-1bc660db622b",
+        "name": "application found"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({\n  success: false,\n  message: \"Application not found\"\n}) }}",
+          "options": {
+            "responseCode": 404
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          672,
+          96
+        ],
+        "id": "473d9abe-23cf-40c0-bd0c-1cb5e67b1755",
+        "name": "application not found"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: true,\n  application: $json.application,\n  history: $json.history\n} }}",
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          672,
+          -96
+        ],
+        "id": "402ef2d3-545d-4aaf-bd46-9b613c8b0c58",
+        "name": "application returned"
+      }
+    ],
+    "connections": {
+      "Receive Status Request": {
+        "main": [
+          [
+            {
+              "node": "Receive Status request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Receive Status request": {
+        "main": [
+          [
+            {
+              "node": "application found",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "application found": {
+        "main": [
+          [
+            {
+              "node": "application returned",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "application not found",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "2a941e30-b29b-436e-84df-951ebd2fce69",
+    "activeVersionId": "2a941e30-b29b-436e-84df-951ebd2fce69",
+    "versionCounter": 32,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "versionMetadata": {
+      "name": "WF03 application status retrieval",
+      "description": ""
+    }
+  }
+]

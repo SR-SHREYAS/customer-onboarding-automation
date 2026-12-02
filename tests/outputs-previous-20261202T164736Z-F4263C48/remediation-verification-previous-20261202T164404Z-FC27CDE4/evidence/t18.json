@@ -1,0 +1,27 @@
+{
+  "test_id": "T18",
+  "title": "Invalid approval decision",
+  "expected": "400 with validation errors",
+  "status": "FAIL",
+  "duration_ms": 42.76,
+  "error": "invalid decision expected 400, got 500",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164404Z-FC27CDE4-T18",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "MAYBE",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 500,
+      "response": {
+        "message": "Error in workflow"
+      },
+      "raw_response": null,
+      "duration_ms": 42.66
+    }
+  ],
+  "database": {}
+}

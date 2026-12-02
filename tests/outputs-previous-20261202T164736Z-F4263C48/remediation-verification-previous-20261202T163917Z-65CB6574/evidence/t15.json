@@ -1,0 +1,36 @@
+{
+  "test_id": "T15",
+  "title": "Nonexistent application status",
+  "expected": "404",
+  "status": "PASS",
+  "duration_ms": 74.5,
+  "error": null,
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T163917Z-65CB6574-NO-SUCH-STATUS",
+      "payload": null,
+      "http_status": 404,
+      "response": {
+        "success": false,
+        "message": "Application not found"
+      },
+      "raw_response": null,
+      "duration_ms": 74.26
+    }
+  ],
+  "database": {
+    "response": {
+      "method": "GET",
+      "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T163917Z-65CB6574-NO-SUCH-STATUS",
+      "payload": null,
+      "http_status": 404,
+      "response": {
+        "success": false,
+        "message": "Application not found"
+      },
+      "raw_response": null,
+      "duration_ms": 74.26
+    }
+  }
+}

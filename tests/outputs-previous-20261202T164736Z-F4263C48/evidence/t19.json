@@ -1,0 +1,42 @@
+{
+  "test_id": "T19",
+  "title": "Unsupported risk-policy combination",
+  "expected": "400 and no persisted undefined risk",
+  "status": "PASS",
+  "duration_ms": 149.09,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T19",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "CURRENT_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Application validation failed",
+        "errors": [
+          "No risk policy defined for this product"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 39.69
+    }
+  ],
+  "database": {
+    "events": [],
+    "application": null
+  }
+}

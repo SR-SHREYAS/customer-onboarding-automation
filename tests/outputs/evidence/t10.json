@@ -1,0 +1,137 @@
+{
+  "test_id": "T10",
+  "title": "Duplicate application submission",
+  "expected": "409 and a single received event",
+  "status": "PASS",
+  "duration_ms": 227.3,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": "OPERATIONS_EXECUTIVE"
+      },
+      "raw_response": null,
+      "duration_ms": 75.81
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 409,
+      "response": {
+        "success": false,
+        "message": "Application ID already exists",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10"
+      },
+      "raw_response": null,
+      "duration_ms": 43.14
+    }
+  ],
+  "database": {
+    "events": [
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "recipient": "integration.test@example.invalid",
+          "notification": "Application received"
+        },
+        "event_id": 231,
+        "created_at": "2026-12-02T22:25:08.268016+05:30",
+        "event_type": "APPLICATION_RECEIVED",
+        "new_status": "SUBMITTED",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "previous_status": null
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {},
+        "event_id": 232,
+        "created_at": "2026-12-02T22:25:08.27656+05:30",
+        "event_type": "VERIFICATION_STARTED",
+        "new_status": "UNDER_VERIFICATION",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "previous_status": "SUBMITTED"
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "risk_level": "LOW",
+          "current_approver": "OPERATIONS_EXECUTIVE",
+          "required_approvals": [
+            "OPERATIONS_EXECUTIVE"
+          ]
+        },
+        "event_id": 233,
+        "created_at": "2026-12-02T22:25:08.295697+05:30",
+        "event_type": "APPROVAL_ASSIGNED",
+        "new_status": "PENDING_APPROVAL",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+        "previous_status": "UNDER_VERIFICATION"
+      }
+    ],
+    "application": {
+      "email": "integration.test@example.invalid",
+      "mobile": "9000000000",
+      "status": "PENDING_APPROVAL",
+      "version": 3,
+      "documents": [
+        "PAN",
+        "AADHAAR"
+      ],
+      "created_at": "2026-12-02T22:25:08.268016+05:30",
+      "pan_number": "ABCDE1234F",
+      "risk_level": "LOW",
+      "updated_at": "2026-12-02T22:25:08.295697+05:30",
+      "customer_name": "Integration Test Customer",
+      "customer_type": "INDIVIDUAL",
+      "application_id": "IT-20261202T165505Z-2070EE3D-T10",
+      "high_risk_flag": false,
+      "decision_reason": null,
+      "current_approver": "OPERATIONS_EXECUTIVE",
+      "missing_documents": [],
+      "requested_product": "SAVINGS_ACCOUNT",
+      "required_approvals": [
+        "OPERATIONS_EXECUTIVE"
+      ],
+      "completed_approvals": []
+    }
+  }
+}

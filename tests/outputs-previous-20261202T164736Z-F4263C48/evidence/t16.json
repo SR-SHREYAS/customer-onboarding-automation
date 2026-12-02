@@ -1,0 +1,28 @@
+{
+  "test_id": "T16",
+  "title": "Nonexistent application approval",
+  "expected": "404",
+  "status": "FAIL",
+  "duration_ms": 48.19,
+  "error": "nonexistent approval expected 404, got 400",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-NO-SUCH-APPROVAL",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request"
+      },
+      "raw_response": null,
+      "duration_ms": 48.12
+    }
+  ],
+  "database": {}
+}

@@ -1,0 +1,57 @@
+{
+  "test_id": "T14",
+  "title": "Approval of incomplete application",
+  "expected": "409; state remains INCOMPLETE",
+  "status": "FAIL",
+  "duration_ms": 221.19,
+  "error": "incomplete application approval expected 409, got 400",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T14",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "application_id": "IT-20261202T164736Z-F4263C48-T14",
+        "status": "INCOMPLETE",
+        "message": "Application received. Please submit the missing documents.",
+        "missing_documents": [
+          "AADHAAR"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 66.09
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T14",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request"
+      },
+      "raw_response": null,
+      "duration_ms": 46.55
+    }
+  ],
+  "database": {}
+}

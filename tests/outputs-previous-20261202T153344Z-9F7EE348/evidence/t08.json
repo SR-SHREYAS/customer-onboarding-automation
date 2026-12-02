@@ -1,0 +1,42 @@
+{
+  "test_id": "T08",
+  "title": "Missing mandatory fields",
+  "expected": "400 and no persistence",
+  "status": "PASS",
+  "duration_ms": 148.15,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T153344Z-9F7EE348-T08",
+        "customer_name": "Integration Test Customer",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Application validation failed",
+        "errors": [
+          "email is required",
+          "Invalid email address"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 39.81
+    }
+  ],
+  "database": {
+    "events": [],
+    "application": null
+  }
+}

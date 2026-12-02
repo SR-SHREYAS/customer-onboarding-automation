@@ -1,0 +1,168 @@
+{
+  "test_id": "T22",
+  "title": "Status response privacy",
+  "expected": "no PAN/email/mobile/recipient in response",
+  "status": "PASS",
+  "duration_ms": 222.75,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T22",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T22",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": "OPERATIONS_EXECUTIVE"
+      },
+      "raw_response": null,
+      "duration_ms": 70.75
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T165505Z-2070EE3D-T22",
+      "payload": null,
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "application": {
+          "status": "PENDING_APPROVAL",
+          "created_at": "2026-12-02T22:25:11.197276+05:30",
+          "risk_level": "LOW",
+          "updated_at": "2026-12-02T22:25:11.224152+05:30",
+          "customer_name": "Integration Test Customer",
+          "customer_type": "INDIVIDUAL",
+          "application_id": "IT-20261202T165505Z-2070EE3D-T22",
+          "decision_reason": null,
+          "current_approver": "OPERATIONS_EXECUTIVE",
+          "missing_documents": [],
+          "requested_product": "SAVINGS_ACCOUNT",
+          "required_approvals": [
+            "OPERATIONS_EXECUTIVE"
+          ],
+          "completed_approvals": []
+        },
+        "history": [
+          {
+            "actor": "SYSTEM",
+            "details": {
+              "notification": "Application received"
+            },
+            "created_at": "2026-12-02T22:25:11.197276+05:30",
+            "event_type": "APPLICATION_RECEIVED",
+            "new_status": "SUBMITTED",
+            "previous_status": null
+          },
+          {
+            "actor": "SYSTEM",
+            "details": {},
+            "created_at": "2026-12-02T22:25:11.205616+05:30",
+            "event_type": "VERIFICATION_STARTED",
+            "new_status": "UNDER_VERIFICATION",
+            "previous_status": "SUBMITTED"
+          },
+          {
+            "actor": "SYSTEM",
+            "details": {
+              "risk_level": "LOW",
+              "current_approver": "OPERATIONS_EXECUTIVE",
+              "required_approvals": [
+                "OPERATIONS_EXECUTIVE"
+              ]
+            },
+            "created_at": "2026-12-02T22:25:11.224152+05:30",
+            "event_type": "APPROVAL_ASSIGNED",
+            "new_status": "PENDING_APPROVAL",
+            "previous_status": "UNDER_VERIFICATION"
+          }
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 41.72
+    }
+  ],
+  "database": {
+    "response": {
+      "method": "GET",
+      "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T165505Z-2070EE3D-T22",
+      "payload": null,
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "application": {
+          "status": "PENDING_APPROVAL",
+          "created_at": "2026-12-02T22:25:11.197276+05:30",
+          "risk_level": "LOW",
+          "updated_at": "2026-12-02T22:25:11.224152+05:30",
+          "customer_name": "Integration Test Customer",
+          "customer_type": "INDIVIDUAL",
+          "application_id": "IT-20261202T165505Z-2070EE3D-T22",
+          "decision_reason": null,
+          "current_approver": "OPERATIONS_EXECUTIVE",
+          "missing_documents": [],
+          "requested_product": "SAVINGS_ACCOUNT",
+          "required_approvals": [
+            "OPERATIONS_EXECUTIVE"
+          ],
+          "completed_approvals": []
+        },
+        "history": [
+          {
+            "actor": "SYSTEM",
+            "details": {
+              "notification": "Application received"
+            },
+            "created_at": "2026-12-02T22:25:11.197276+05:30",
+            "event_type": "APPLICATION_RECEIVED",
+            "new_status": "SUBMITTED",
+            "previous_status": null
+          },
+          {
+            "actor": "SYSTEM",
+            "details": {},
+            "created_at": "2026-12-02T22:25:11.205616+05:30",
+            "event_type": "VERIFICATION_STARTED",
+            "new_status": "UNDER_VERIFICATION",
+            "previous_status": "SUBMITTED"
+          },
+          {
+            "actor": "SYSTEM",
+            "details": {
+              "risk_level": "LOW",
+              "current_approver": "OPERATIONS_EXECUTIVE",
+              "required_approvals": [
+                "OPERATIONS_EXECUTIVE"
+              ]
+            },
+            "created_at": "2026-12-02T22:25:11.224152+05:30",
+            "event_type": "APPROVAL_ASSIGNED",
+            "new_status": "PENDING_APPROVAL",
+            "previous_status": "UNDER_VERIFICATION"
+          }
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 41.72
+    }
+  }
+}

@@ -1,0 +1,12 @@
+
+{
+  "application_id": "APP-001",
+  "customer_name": "Demo Customer",
+  "email": "customer@example.com",
+  "mobile": "9000000000",
+  "customer_type": "INDIVIDUAL",
+  "pan_number": "ABCDE1234F",
+  "requested_product": "SAVINGS_ACCOUNT",
+  "documents": ["PAN", "AADHAAR"],
+  "high_risk_flag": false
+}

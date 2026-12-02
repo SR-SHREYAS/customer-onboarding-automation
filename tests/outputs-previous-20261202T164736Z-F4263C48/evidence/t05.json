@@ -1,0 +1,154 @@
+{
+  "test_id": "T05",
+  "title": "Sent back for correction",
+  "expected": "SENT_BACK_FOR_CORRECTION with reason/notification",
+  "status": "PASS",
+  "duration_ms": 360.05,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": "OPERATIONS_EXECUTIVE"
+      },
+      "raw_response": null,
+      "duration_ms": 79.8
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "SENT_BACK_FOR_CORRECTION",
+        "reason": "Integration test reason"
+      },
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "status": "SENT_BACK_FOR_CORRECTION",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "completed_approvals": [],
+        "current_approver": null,
+        "decision_reason": "Integration test reason",
+        "message": "Approval decision recorded successfully"
+      },
+      "raw_response": null,
+      "duration_ms": 59.5
+    }
+  ],
+  "database": {
+    "events": [
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "recipient": "integration.test@example.invalid",
+          "notification": "Application received"
+        },
+        "event_id": 162,
+        "created_at": "2026-12-02T22:17:37.944254+05:30",
+        "event_type": "APPLICATION_RECEIVED",
+        "new_status": "SUBMITTED",
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "previous_status": null
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {},
+        "event_id": 163,
+        "created_at": "2026-12-02T22:17:37.955689+05:30",
+        "event_type": "VERIFICATION_STARTED",
+        "new_status": "UNDER_VERIFICATION",
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "previous_status": "SUBMITTED"
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "risk_level": "LOW",
+          "current_approver": "OPERATIONS_EXECUTIVE",
+          "required_approvals": [
+            "OPERATIONS_EXECUTIVE"
+          ]
+        },
+        "event_id": 164,
+        "created_at": "2026-12-02T22:17:37.975835+05:30",
+        "event_type": "APPROVAL_ASSIGNED",
+        "new_status": "PENDING_APPROVAL",
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "previous_status": "UNDER_VERIFICATION"
+      },
+      {
+        "actor": "OPERATIONS_EXECUTIVE",
+        "details": {
+          "reason": "Integration test reason",
+          "decision": "SENT_BACK_FOR_CORRECTION",
+          "recipient": "integration.test@example.invalid",
+          "notification": "Correction required: Integration test reason",
+          "current_approver": null,
+          "completed_approvals": []
+        },
+        "event_id": 165,
+        "created_at": "2026-12-02T22:17:38.143956+05:30",
+        "event_type": "CORRECTION_REQUESTED",
+        "new_status": "SENT_BACK_FOR_CORRECTION",
+        "application_id": "IT-20261202T164736Z-F4263C48-T05",
+        "previous_status": "PENDING_APPROVAL"
+      }
+    ],
+    "application": {
+      "email": "integration.test@example.invalid",
+      "mobile": "9000000000",
+      "status": "SENT_BACK_FOR_CORRECTION",
+      "version": 4,
+      "documents": [
+        "PAN",
+        "AADHAAR"
+      ],
+      "created_at": "2026-12-02T22:17:37.944254+05:30",
+      "pan_number": "ABCDE1234F",
+      "risk_level": "LOW",
+      "updated_at": "2026-12-02T22:17:38.143956+05:30",
+      "customer_name": "Integration Test Customer",
+      "customer_type": "INDIVIDUAL",
+      "application_id": "IT-20261202T164736Z-F4263C48-T05",
+      "high_risk_flag": false,
+      "decision_reason": "Integration test reason",
+      "current_approver": null,
+      "missing_documents": [],
+      "requested_product": "SAVINGS_ACCOUNT",
+      "required_approvals": [
+        "OPERATIONS_EXECUTIVE"
+      ],
+      "completed_approvals": []
+    }
+  }
+}

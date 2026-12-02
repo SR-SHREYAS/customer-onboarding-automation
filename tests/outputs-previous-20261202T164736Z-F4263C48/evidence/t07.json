@@ -1,0 +1,110 @@
+{
+  "test_id": "T07",
+  "title": "Missing business documents",
+  "expected": "INCOMPLETE with both business documents identified",
+  "status": "PASS",
+  "duration_ms": 175.51,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T07",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "BUSINESS",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "application_id": "IT-20261202T164736Z-F4263C48-T07",
+        "status": "INCOMPLETE",
+        "message": "Application received. Please submit the missing documents.",
+        "missing_documents": [
+          "GST_CERTIFICATE",
+          "INCORPORATION_CERTIFICATE"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 67.72
+    }
+  ],
+  "database": {
+    "events": [
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "recipient": "integration.test@example.invalid",
+          "notification": "Application received"
+        },
+        "event_id": 169,
+        "created_at": "2026-12-02T22:17:38.479719+05:30",
+        "event_type": "APPLICATION_RECEIVED",
+        "new_status": "SUBMITTED",
+        "application_id": "IT-20261202T164736Z-F4263C48-T07",
+        "previous_status": null
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {},
+        "event_id": 170,
+        "created_at": "2026-12-02T22:17:38.488508+05:30",
+        "event_type": "VERIFICATION_STARTED",
+        "new_status": "UNDER_VERIFICATION",
+        "application_id": "IT-20261202T164736Z-F4263C48-T07",
+        "previous_status": "SUBMITTED"
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "recipient": "integration.test@example.invalid",
+          "notification": "Please submit the missing documents",
+          "missing_documents": [
+            "GST_CERTIFICATE",
+            "INCORPORATION_CERTIFICATE"
+          ]
+        },
+        "event_id": 171,
+        "created_at": "2026-12-02T22:17:38.500669+05:30",
+        "event_type": "DOCUMENTS_MISSING",
+        "new_status": "INCOMPLETE",
+        "application_id": "IT-20261202T164736Z-F4263C48-T07",
+        "previous_status": "UNDER_VERIFICATION"
+      }
+    ],
+    "application": {
+      "email": "integration.test@example.invalid",
+      "mobile": "9000000000",
+      "status": "INCOMPLETE",
+      "version": 3,
+      "documents": [
+        "PAN"
+      ],
+      "created_at": "2026-12-02T22:17:38.479719+05:30",
+      "pan_number": "ABCDE1234F",
+      "risk_level": null,
+      "updated_at": "2026-12-02T22:17:38.500669+05:30",
+      "customer_name": "Integration Test Customer",
+      "customer_type": "BUSINESS",
+      "application_id": "IT-20261202T164736Z-F4263C48-T07",
+      "high_risk_flag": false,
+      "decision_reason": null,
+      "current_approver": null,
+      "missing_documents": [
+        "GST_CERTIFICATE",
+        "INCORPORATION_CERTIFICATE"
+      ],
+      "requested_product": "SAVINGS_ACCOUNT",
+      "required_approvals": [],
+      "completed_approvals": []
+    }
+  }
+}

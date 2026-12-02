@@ -1,0 +1,131 @@
+{
+  "test_id": "T12",
+  "title": "Out-of-order high-risk approval",
+  "expected": "403; manager remains current approver",
+  "status": "PASS",
+  "duration_ms": 341.7,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": true
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "HIGH",
+        "required_approvals": [
+          "OPERATIONS_MANAGER",
+          "COMPLIANCE_OFFICER"
+        ],
+        "current_approver": "OPERATIONS_MANAGER"
+      },
+      "raw_response": null,
+      "duration_ms": 77.51
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "approver_role": "COMPLIANCE_OFFICER",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 403,
+      "response": {
+        "success": false,
+        "message": "Current required approver is OPERATIONS_MANAGER"
+      },
+      "raw_response": null,
+      "duration_ms": 44.27
+    }
+  ],
+  "database": {
+    "events": [
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "recipient": "integration.test@example.invalid",
+          "notification": "Application received"
+        },
+        "event_id": 237,
+        "created_at": "2026-12-02T22:25:08.834348+05:30",
+        "event_type": "APPLICATION_RECEIVED",
+        "new_status": "SUBMITTED",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "previous_status": null
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {},
+        "event_id": 238,
+        "created_at": "2026-12-02T22:25:08.843949+05:30",
+        "event_type": "VERIFICATION_STARTED",
+        "new_status": "UNDER_VERIFICATION",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "previous_status": "SUBMITTED"
+      },
+      {
+        "actor": "SYSTEM",
+        "details": {
+          "risk_level": "HIGH",
+          "current_approver": "OPERATIONS_MANAGER",
+          "required_approvals": [
+            "OPERATIONS_MANAGER",
+            "COMPLIANCE_OFFICER"
+          ]
+        },
+        "event_id": 239,
+        "created_at": "2026-12-02T22:25:08.863653+05:30",
+        "event_type": "APPROVAL_ASSIGNED",
+        "new_status": "PENDING_APPROVAL",
+        "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+        "previous_status": "UNDER_VERIFICATION"
+      }
+    ],
+    "application": {
+      "email": "integration.test@example.invalid",
+      "mobile": "9000000000",
+      "status": "PENDING_APPROVAL",
+      "version": 3,
+      "documents": [
+        "PAN",
+        "AADHAAR"
+      ],
+      "created_at": "2026-12-02T22:25:08.834348+05:30",
+      "pan_number": "ABCDE1234F",
+      "risk_level": "HIGH",
+      "updated_at": "2026-12-02T22:25:08.863653+05:30",
+      "customer_name": "Integration Test Customer",
+      "customer_type": "INDIVIDUAL",
+      "application_id": "IT-20261202T165505Z-2070EE3D-T12",
+      "high_risk_flag": true,
+      "decision_reason": null,
+      "current_approver": "OPERATIONS_MANAGER",
+      "missing_documents": [],
+      "requested_product": "SAVINGS_ACCOUNT",
+      "required_approvals": [
+        "OPERATIONS_MANAGER",
+        "COMPLIANCE_OFFICER"
+      ],
+      "completed_approvals": []
+    }
+  }
+}

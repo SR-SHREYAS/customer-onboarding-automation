@@ -1,0 +1,401 @@
+[
+  {
+    "updatedAt": "2026-12-02T16:54:02.359Z",
+    "createdAt": "2026-12-02T14:21:53.082Z",
+    "id": "AsoT4EGyQPd4uSne",
+    "name": "approval processing",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "onboarding/approvals",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          -288,
+          -64
+        ],
+        "id": "d4d59e40-cbaa-46d4-aceb-c4a91ed743d5",
+        "name": "Receive Approval Request",
+        "webhookId": "956b3cb4-2233-492f-a6c0-954f37d48a68"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst body = $input.first().json.body ?? {};\nconst errors = [];\n\nconst normalize = value =>\n  typeof value === 'string' ? value.trim() : '';\n\nconst request = {\n  application_id: normalize(body.application_id),\n  approver_role: normalize(body.approver_role).toUpperCase(),\n  decision: normalize(body.decision).toUpperCase(),\n  reason: normalize(body.reason)\n};\n\nconst allowedRoles = [\n  'OPERATIONS_EXECUTIVE',\n  'OPERATIONS_MANAGER',\n  'COMPLIANCE_OFFICER'\n];\n\nconst allowedDecisions = [\n  'APPROVED',\n  'REJECTED',\n  'SENT_BACK_FOR_CORRECTION'\n];\n\nif (!request.application_id) {\n  errors.push('application_id is required');\n}\n\nif (!allowedRoles.includes(request.approver_role)) {\n  errors.push('Invalid approver role');\n}\n\nif (!allowedDecisions.includes(request.decision)) {\n  errors.push('Invalid approval decision');\n}\n\nif (\n  ['REJECTED', 'SENT_BACK_FOR_CORRECTION']\n    .includes(request.decision) &&\n  !request.reason\n) {\n  errors.push('A reason is required for rejection or correction');\n}\n\nreturn [{\n  json: {\n    request,\n    errors,\n    valid: errors.length === 0\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -64,
+          -64
+        ],
+        "id": "631f1e92-994b-410b-95e5-5b492a75cc64",
+        "name": "validate Decision"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "cff49e33-2b7c-4b6d-840b-916c321e1f82",
+                "leftValue": "={{ $json.errors.length }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          160,
+          -64
+        ],
+        "id": "a798bc6f-7eee-42c6-ab62-2e863fdbc0d7",
+        "name": "Valid Decision"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: false,\n  message: \"Invalid approval request\",\n  errors: $json.errors\n} }}",
+          "options": {
+            "responseCode": 400
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          352,
+          176
+        ],
+        "id": "f4220bd8-572c-442b-9aa2-9bea40add5d5",
+        "name": "Reject Invalid Decision"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH input AS (\n    SELECT $1::jsonb AS data\n)\nSELECT\n    input.data AS request,\n    (\n        SELECT row_to_json(a)\n        FROM applications a\n        WHERE a.application_id =\n            input.data->>'application_id'\n    ) AS application\nFROM input;\n",
+          "options": {
+            "queryReplacement": "={{ [JSON.stringify($json.request)] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          384,
+          -160
+        ],
+        "id": "6bca95ff-dcfa-4d2c-b6b2-dfcfd7aa5058",
+        "name": "Fetch Application",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst { request, application } = $input.first().json;\n\nfunction fail(code, message) {\n  return [{\n    json: {\n      can_process: 0,\n      http_code: code,\n      message\n    }\n  }];\n}\n\n// Application must exist\nif (!application) {\n  return fail(404, 'Application not found');\n}\n\n// Only pending applications can receive decisions\nif (application.status !== 'PENDING_APPROVAL') {\n  return fail(\n    409,\n    `Application is currently ${application.status}`\n  );\n}\n\n// Approvals must occur in the correct order\nif (application.current_approver !== request.approver_role) {\n  return fail(\n    403,\n    `Current required approver is ${application.current_approver}`\n  );\n}\n\nlet newStatus = application.status;\nlet completedApprovals = [...application.completed_approvals];\nlet nextApprover = null;\nlet notification = null;\nlet eventType;\n\nif (request.decision === 'REJECTED') {\n  newStatus = 'REJECTED';\n  eventType = 'APPLICATION_REJECTED';\n  notification = `Application rejected: ${request.reason}`;\n}\n\nelse if (request.decision === 'SENT_BACK_FOR_CORRECTION') {\n  newStatus = 'SENT_BACK_FOR_CORRECTION';\n  eventType = 'CORRECTION_REQUESTED';\n  notification = `Correction required: ${request.reason}`;\n}\n\nelse if (request.decision === 'APPROVED') {\n\n  completedApprovals.push(request.approver_role);\n\n  nextApprover = application.required_approvals.find(\n    role => !completedApprovals.includes(role)\n  ) ?? null;\n\n  if (nextApprover) {\n    newStatus = 'PENDING_APPROVAL';\n    eventType = 'INTERMEDIATE_APPROVAL';\n  } else {\n    newStatus = 'APPROVED';\n    eventType = 'APPLICATION_APPROVED';\n    notification = 'Your application has been approved';\n  }\n}\n\nreturn [{\n  json: {\n    can_process: 1,\n    application_id: application.application_id,\n    expected_version: application.version,\n    approver_role: request.approver_role,\n    decision: request.decision,\n    reason: request.reason,\n    previous_status: application.status,\n    new_status: newStatus,\n    completed_approvals: completedApprovals,\n    current_approver: nextApprover,\n    event_type: eventType,\n    notification\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          608,
+          -160
+        ],
+        "id": "e604111c-7a3f-42cc-b8b8-8284dc38affa",
+        "name": "Evaluate Decision"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "5523ee7e-a97a-4d33-be3b-028a7afecf8c",
+                "leftValue": "={{ $json.can_process }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          832,
+          -160
+        ],
+        "id": "e26ed43e-2c42-47f3-ab82-ba8109ac6e5c",
+        "name": "can Process Decision"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: false,\n  message: $json.message\n} }}",
+          "options": {
+            "responseCode": "={{ Number($json.http_code) }}"
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1056,
+          -64
+        ],
+        "id": "7bbcb5a9-1460-4653-9513-873bb9d0da10",
+        "name": "Reject Decision"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH input AS (\n    SELECT $1::jsonb AS data\n),\nupdated AS (\n    UPDATE applications AS a\n    SET\n        status = input.data->>'new_status',\n        completed_approvals =\n            input.data->'completed_approvals',\n        current_approver =\n            input.data->>'current_approver',\n        decision_reason =\n            NULLIF(input.data->>'reason', ''),\n        updated_at = NOW(),\n        version = a.version + 1\n    FROM input\n    WHERE a.application_id =\n        input.data->>'application_id'\n      AND a.status = 'PENDING_APPROVAL'\n      AND a.current_approver =\n        input.data->>'approver_role'\n      AND a.version =\n        (input.data->>'expected_version')::integer\n    RETURNING a.*\n),\nevent AS (\n    INSERT INTO application_events (\n        application_id,\n        event_type,\n        previous_status,\n        new_status,\n        actor,\n        details\n    )\n    SELECT\n        u.application_id,\n        input.data->>'event_type',\n        input.data->>'previous_status',\n        u.status,\n        input.data->>'approver_role',\n        jsonb_build_object(\n            'decision', input.data->>'decision',\n            'reason', input.data->>'reason',\n            'completed_approvals', u.completed_approvals,\n            'current_approver', u.current_approver,\n            'notification', input.data->>'notification',\n            'recipient', u.email\n        )\n    FROM updated u\n    CROSS JOIN input\n    RETURNING event_id\n)\nSELECT\n    CASE\n        WHEN EXISTS (SELECT 1 FROM updated) THEN 1\n        ELSE 0\n    END AS saved,\n    (\n        SELECT row_to_json(u)\n        FROM updated u\n    ) AS application;\n",
+          "options": {
+            "queryReplacement": "={{ [JSON.stringify($json)] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          1056,
+          -256
+        ],
+        "id": "16172910-4cf4-4dc0-b216-47610e0f7e95",
+        "name": "Save Decision",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "9e883bb5-49c1-42ed-b839-9c81960ea937",
+                "leftValue": "={{ $json.saved }}",
+                "rightValue": 1,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1280,
+          -256
+        ],
+        "id": "f28904aa-b823-42bf-8590-9e743f8a1275",
+        "name": "was decision saved"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: false,\n  message: \"Application state has changed. Retrieve the latest status before retrying.\"\n} }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1504,
+          -160
+        ],
+        "id": "58f13867-14c0-4e21-abd9-e9a278ab15e1",
+        "name": "Reject Conflicting Update"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: true,\n  application_id: $json.application.application_id,\n  status: $json.application.status,\n  risk_level: $json.application.risk_level,\n  required_approvals: $json.application.required_approvals,\n  completed_approvals: $json.application.completed_approvals,\n  current_approver: $json.application.current_approver,\n  decision_reason: $json.application.decision_reason,\n  message: \"Approval decision recorded successfully\"\n} }}",
+          "options": {
+            "responseCode": 200
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1504,
+          -352
+        ],
+        "id": "16525f26-f017-460a-80eb-60fd01cc05c1",
+        "name": "return Approval"
+      }
+    ],
+    "connections": {
+      "Receive Approval Request": {
+        "main": [
+          [
+            {
+              "node": "validate Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "validate Decision": {
+        "main": [
+          [
+            {
+              "node": "Valid Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Valid Decision": {
+        "main": [
+          [
+            {
+              "node": "Fetch Application",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Reject Invalid Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Application": {
+        "main": [
+          [
+            {
+              "node": "Evaluate Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Evaluate Decision": {
+        "main": [
+          [
+            {
+              "node": "can Process Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "can Process Decision": {
+        "main": [
+          [
+            {
+              "node": "Save Decision",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Reject Decision",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Save Decision": {
+        "main": [
+          [
+            {
+              "node": "was decision saved",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "was decision saved": {
+        "main": [
+          [
+            {
+              "node": "return Approval",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Reject Conflicting Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "a3dbf583-c8cb-42a7-b852-1667a6ac0adb",
+    "activeVersionId": "a3dbf583-c8cb-42a7-b852-1667a6ac0adb",
+    "versionCounter": 67,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "versionMetadata": {
+      "name": "WF02 approval processing",
+      "description": ""
+    }
+  }
+]

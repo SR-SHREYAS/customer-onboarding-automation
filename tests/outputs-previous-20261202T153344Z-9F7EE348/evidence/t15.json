@@ -1,0 +1,23 @@
+{
+  "test_id": "T15",
+  "title": "Nonexistent application status",
+  "expected": "404",
+  "status": "FAIL",
+  "duration_ms": 40.03,
+  "error": "nonexistent status expected 404, got 200",
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T153344Z-9F7EE348-NO-SUCH-STATUS",
+      "payload": null,
+      "http_status": 200,
+      "response": {
+        "success": false,
+        "message": "Application not found"
+      },
+      "raw_response": null,
+      "duration_ms": 39.96
+    }
+  ],
+  "database": {}
+}

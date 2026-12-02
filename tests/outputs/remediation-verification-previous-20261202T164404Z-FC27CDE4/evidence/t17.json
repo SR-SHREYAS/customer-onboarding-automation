@@ -1,0 +1,59 @@
+{
+  "test_id": "T17",
+  "title": "Missing rejection reason",
+  "expected": "400 and unchanged state",
+  "status": "FAIL",
+  "duration_ms": 244.62,
+  "error": "missing rejection reason expected 400, got 500",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164404Z-FC27CDE4-T17",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T164404Z-FC27CDE4-T17",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": "OPERATIONS_EXECUTIVE"
+      },
+      "raw_response": null,
+      "duration_ms": 88.72
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164404Z-FC27CDE4-T17",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "REJECTED",
+        "reason": ""
+      },
+      "http_status": 500,
+      "response": {
+        "message": "Error in workflow"
+      },
+      "raw_response": null,
+      "duration_ms": 43.56
+    }
+  ],
+  "database": {}
+}

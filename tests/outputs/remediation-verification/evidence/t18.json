@@ -1,0 +1,52 @@
+{
+  "test_id": "T18",
+  "title": "Invalid approval decision",
+  "expected": "400 with validation errors",
+  "status": "PASS",
+  "duration_ms": 38.4,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164723Z-36EF4EB2-T18",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "MAYBE",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request",
+        "errors": [
+          "Invalid approval decision"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 38.32
+    }
+  ],
+  "database": {
+    "response": {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164723Z-36EF4EB2-T18",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "MAYBE",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request",
+        "errors": [
+          "Invalid approval decision"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 38.32
+    }
+  }
+}

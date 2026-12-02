@@ -1,0 +1,44 @@
+{
+  "test_id": "T09",
+  "title": "Invalid PAN, email and mobile formats",
+  "expected": "400 and no persistence",
+  "status": "PASS",
+  "duration_ms": 150.15,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T165505Z-2070EE3D-T09",
+        "customer_name": "Integration Test Customer",
+        "email": "not-an-email",
+        "mobile": "123",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "bad",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Application validation failed",
+        "errors": [
+          "Invalid email address",
+          "Mobile must contain 10 digits",
+          "Invalid PAN format"
+        ]
+      },
+      "raw_response": null,
+      "duration_ms": 39.66
+    }
+  ],
+  "database": {
+    "events": [],
+    "application": null
+  }
+}

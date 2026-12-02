@@ -1,0 +1,61 @@
+{
+  "test_id": "T12",
+  "title": "Out-of-order high-risk approval",
+  "expected": "403; manager remains current approver",
+  "status": "FAIL",
+  "duration_ms": 230.15,
+  "error": "out-of-order approval expected 403, got 400",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T12",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": true
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T164736Z-F4263C48-T12",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "HIGH",
+        "required_approvals": [
+          "OPERATIONS_MANAGER",
+          "COMPLIANCE_OFFICER"
+        ],
+        "current_approver": "OPERATIONS_MANAGER"
+      },
+      "raw_response": null,
+      "duration_ms": 73.38
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T12",
+        "approver_role": "COMPLIANCE_OFFICER",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request"
+      },
+      "raw_response": null,
+      "duration_ms": 46.57
+    }
+  ],
+  "database": {}
+}

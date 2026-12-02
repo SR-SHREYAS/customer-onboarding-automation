@@ -1,0 +1,128 @@
+{
+  "started_at": "2026-12-02T16:33:44.136251+00:00",
+  "finished_at": "2026-12-02T16:33:44.519861+00:00",
+  "run_prefix": "IT-20261202T163344Z-2AAFE882",
+  "urls": {
+    "onboarding": "http://localhost:5678/webhook/onboarding/applications",
+    "approval": "http://localhost:5678/webhook/onboarding/approvals",
+    "status": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/{id}"
+  },
+  "database_verification": true,
+  "summary": {
+    "PASS": 0,
+    "FAIL": 3,
+    "SKIP": 0,
+    "BLOCKED": 0
+  },
+  "tests": [
+    {
+      "test_id": "T15",
+      "title": "Nonexistent application status",
+      "expected": "404",
+      "status": "FAIL",
+      "duration_ms": 84.49,
+      "error": "nonexistent status expected 404, got 200",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5678/webhook/f53fa49f-4855-4853-b6e8-1bc94d640407/onboarding/applications/IT-20261202T163344Z-2AAFE882-NO-SUCH-STATUS",
+          "payload": null,
+          "http_status": 200,
+          "response": {
+            "success": false,
+            "message": "Application not found"
+          },
+          "raw_response": null,
+          "duration_ms": 84.27
+        }
+      ],
+      "database": {}
+    },
+    {
+      "test_id": "T17",
+      "title": "Missing rejection reason",
+      "expected": "400 and unchanged state",
+      "status": "FAIL",
+      "duration_ms": 251.61,
+      "error": "missing rejection reason expected 400, got 500",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://localhost:5678/webhook/onboarding/applications",
+          "payload": {
+            "application_id": "IT-20261202T163344Z-2AAFE882-T17",
+            "customer_name": "Integration Test Customer",
+            "email": "integration.test@example.invalid",
+            "mobile": "9000000000",
+            "customer_type": "INDIVIDUAL",
+            "pan_number": "ABCDE1234F",
+            "requested_product": "SAVINGS_ACCOUNT",
+            "documents": [
+              "PAN",
+              "AADHAAR"
+            ],
+            "high_risk_flag": false
+          },
+          "http_status": 201,
+          "response": {
+            "success": true,
+            "message": "Application submitted successfully and routed for approval",
+            "application_id": "IT-20261202T163344Z-2AAFE882-T17",
+            "status": "PENDING_APPROVAL",
+            "risk_level": "LOW",
+            "required_approvals": [
+              "OPERATIONS_EXECUTIVE"
+            ],
+            "current_approver": "OPERATIONS_EXECUTIVE"
+          },
+          "raw_response": null,
+          "duration_ms": 86.72
+        },
+        {
+          "method": "POST",
+          "url": "http://localhost:5678/webhook/onboarding/approvals",
+          "payload": {
+            "application_id": "IT-20261202T163344Z-2AAFE882-T17",
+            "approver_role": "OPERATIONS_EXECUTIVE",
+            "decision": "REJECTED",
+            "reason": ""
+          },
+          "http_status": 500,
+          "response": {
+            "message": "Error in workflow"
+          },
+          "raw_response": null,
+          "duration_ms": 49.9
+        }
+      ],
+      "database": {}
+    },
+    {
+      "test_id": "T18",
+      "title": "Invalid approval decision",
+      "expected": "400 with validation errors",
+      "status": "FAIL",
+      "duration_ms": 46.67,
+      "error": "invalid decision expected 400, got 500",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://localhost:5678/webhook/onboarding/approvals",
+          "payload": {
+            "application_id": "IT-20261202T163344Z-2AAFE882-T18",
+            "approver_role": "OPERATIONS_EXECUTIVE",
+            "decision": "MAYBE",
+            "reason": "Verified by integration test"
+          },
+          "http_status": 500,
+          "response": {
+            "message": "Error in workflow"
+          },
+          "raw_response": null,
+          "duration_ms": 46.57
+        }
+      ],
+      "database": {}
+    }
+  ]
+}

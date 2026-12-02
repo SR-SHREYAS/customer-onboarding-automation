@@ -1,0 +1,46 @@
+{
+  "test_id": "T16",
+  "title": "Nonexistent application approval",
+  "expected": "404",
+  "status": "PASS",
+  "duration_ms": 48.08,
+  "error": null,
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T153344Z-9F7EE348-NO-SUCH-APPROVAL",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 404,
+      "response": {
+        "success": false,
+        "message": "Application not found"
+      },
+      "raw_response": null,
+      "duration_ms": 48.0
+    }
+  ],
+  "database": {
+    "response": {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T153344Z-9F7EE348-NO-SUCH-APPROVAL",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 404,
+      "response": {
+        "success": false,
+        "message": "Application not found"
+      },
+      "raw_response": null,
+      "duration_ms": 48.0
+    }
+  }
+}

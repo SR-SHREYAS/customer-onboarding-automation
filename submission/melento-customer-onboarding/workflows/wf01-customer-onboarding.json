@@ -1,0 +1,518 @@
+[
+  {
+    "updatedAt": "2026-12-02T15:22:31.977Z",
+    "createdAt": "2026-12-02T12:58:01.616Z",
+    "id": "prC2NoWvWY5nEP5B",
+    "name": "Customer Onboarding",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "onboarding/applications",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          -176,
+          16
+        ],
+        "id": "56c4695f-29d0-4318-9060-b75dcc1ebaa6",
+        "name": "Application Receiver",
+        "webhookId": "b12729eb-bd15-49c7-8efe-81cdff302ff0"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst body = $input.first().json.body ?? {};\nconst errors = [];\n\nconst requiredFields = [\n  'application_id',\n  'customer_name',\n  'email',\n  'mobile',\n  'customer_type',\n  'pan_number',\n  'requested_product'\n];\n\n// Check mandatory fields\nfor (const field of requiredFields) {\n  if (\n    typeof body[field] !== 'string' ||\n    body[field].trim() === ''\n  ) {\n    errors.push(`${field} is required`);\n  }\n}\n\n// Normalize application data\nconst application = {};\n\nfor (const field of requiredFields) {\n  application[field] =\n    typeof body[field] === 'string'\n      ? body[field].trim()\n      : '';\n}\n\napplication.customer_type =\n  application.customer_type.toUpperCase();\n\napplication.pan_number =\n  application.pan_number.toUpperCase();\n\napplication.requested_product =\n  application.requested_product\n    .toUpperCase()\n    .replace(/\\s+/g, '_');\n\napplication.email =\n  application.email.toLowerCase();\n\napplication.documents = body.documents ?? [];\napplication.high_risk_flag = body.high_risk_flag ?? false;\n\n// Validate customer type\nif (\n  !['INDIVIDUAL', 'BUSINESS']\n    .includes(application.customer_type)\n) {\n  errors.push('Invalid customer type');\n}\n\n// Validate email\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(application.email)) {\n  errors.push('Invalid email address');\n}\n\n// Validate mobile number\nif (!/^[0-9]{10}$/.test(application.mobile)) {\n  errors.push('Mobile must contain 10 digits');\n}\n\n// Validate PAN format\nif (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(application.pan_number)) {\n  errors.push('Invalid PAN format');\n}\n\n// Validate document structure\nif (\n  !Array.isArray(application.documents) ||\n  application.documents.some(\n    doc => typeof doc !== 'string' || !doc.trim()\n  )\n) {\n  errors.push('Documents must be an array of document names');\n} else {\n  application.documents = [\n    ...new Set(\n      application.documents.map(\n        doc => doc.trim().toUpperCase().replace(/\\s+/g, '_')\n      )\n    )\n  ];\n}\n\n// Validate high-risk flag\nif (typeof application.high_risk_flag !== 'boolean') {\n  errors.push('high_risk_flag must be a boolean');\n}\n\n// Enforce database field limits\nconst limits = {\n  application_id: 64,\n  customer_name: 150,\n  email: 254,\n  requested_product: 100\n};\n\nfor (const [field, limit] of Object.entries(limits)) {\n  if (application[field].length > limit) {\n    errors.push(`${field} exceeds ${limit} characters`);\n  }\n}\n\n// Reject combinations without a defined risk policy\nif (\n  application.high_risk_flag === false &&\n  application.customer_type === 'INDIVIDUAL' &&\n  application.requested_product !== 'SAVINGS_ACCOUNT'\n) {\n  errors.push('No risk policy defined for this product');\n}\n\nreturn [{\n  json: {\n    valid: errors.length === 0,\n    errors,\n    application\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          48,
+          16
+        ],
+        "id": "a9d4a121-f471-4f68-bf7b-942cac41e55e",
+        "name": "Validate Application"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "936afe03-f795-4f7d-920a-386a4f0d9f51",
+                "leftValue": "={{ $json.errors.length }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          272,
+          16
+        ],
+        "id": "9646e008-8dab-4770-8346-1e0abd5aad4b",
+        "name": "Is Valid"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: false,\n  message: \"Application validation failed\",\n  errors: $json.errors\n} }}",
+          "options": {
+            "responseCode": 400
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          496,
+          160
+        ],
+        "id": "ff28a0bb-6d20-48af-aa7c-71ebf37d7451",
+        "name": "Reject Invalid Request"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH input AS (\n    SELECT $1::jsonb AS data\n),\ninserted AS (\n    INSERT INTO applications (\n        application_id,\n        customer_name,\n        email,\n        mobile,\n        customer_type,\n        pan_number,\n        requested_product,\n        documents,\n        high_risk_flag\n    )\n    SELECT\n        data->>'application_id',\n        data->>'customer_name',\n        data->>'email',\n        data->>'mobile',\n        data->>'customer_type',\n        data->>'pan_number',\n        data->>'requested_product',\n        data->'documents',\n        (data->>'high_risk_flag')::boolean\n    FROM input\n    ON CONFLICT (application_id) DO NOTHING\n    RETURNING *\n),\nevent AS (\n    INSERT INTO application_events (\n        application_id,\n        event_type,\n        new_status,\n        details\n    )\n    SELECT\n        application_id,\n        'APPLICATION_RECEIVED',\n        'SUBMITTED',\n        jsonb_build_object(\n            'notification', 'Application received',\n            'recipient', email\n        )\n    FROM inserted\n    RETURNING event_id\n)\nSELECT\n    EXISTS (SELECT 1 FROM inserted) AS registered,\n    (SELECT data->>'application_id' FROM input) AS application_id,\n    (SELECT row_to_json(inserted) FROM inserted) AS application;\n",
+          "options": {
+            "queryReplacement": "={{ [JSON.stringify($json.application)] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          496,
+          -80
+        ],
+        "id": "75fd0eb4-b6b2-4f4e-8923-3c1d8eb0feb9",
+        "name": "Register Application",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "8c2460ee-f8c8-4fe7-a923-fd50e0904b98",
+                "leftValue": "={{ String($json.registered).trim() }}",
+                "rightValue": "true",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          720,
+          -80
+        ],
+        "id": "42dcbcb3-c18f-47ab-8f18-6ee2c2b271c4",
+        "name": "Is Registered?"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: false,\n  message: \"Application ID already exists\",\n  application_id: $json.application_id\n} }}",
+          "options": {
+            "responseCode": 409
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          944,
+          160
+        ],
+        "id": "a0ef7fcd-3c50-4aaf-9a58-53ff30139752",
+        "name": "Reject Duplicate Entry"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH updated AS (\n    UPDATE applications\n    SET\n        status = 'UNDER_VERIFICATION',\n        updated_at = NOW(),\n        version = version + 1\n    WHERE application_id = $1\n      AND status = 'SUBMITTED'\n    RETURNING *\n),\nevent AS (\n    INSERT INTO application_events (\n        application_id,\n        event_type,\n        previous_status,\n        new_status\n    )\n    SELECT\n        application_id,\n        'VERIFICATION_STARTED',\n        'SUBMITTED',\n        'UNDER_VERIFICATION'\n    FROM updated\n)\nSELECT * FROM updated;\n",
+          "options": {
+            "queryReplacement": "={{ [$json.application_id] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          944,
+          -96
+        ],
+        "id": "e06be48e-c0cd-4eee-9156-0e0d93f79ed0",
+        "name": "Verification",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "1255b776-8632-4829-9ba5-1578c3e3913c",
+                "leftValue": "={{ $json.missing_documents.length }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "looseTypeValidation": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          1344,
+          -96
+        ],
+        "id": "720d4791-2326-427a-86c3-8fc9cf6dae26",
+        "name": "complete documents"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst application = $input.first().json;\n\nconst documentRequirements = {\n  INDIVIDUAL: [\n    'PAN',\n    'AADHAAR'\n  ],\n  BUSINESS: [\n    'PAN',\n    'GST_CERTIFICATE',\n    'INCORPORATION_CERTIFICATE'\n  ]\n};\n\nconst requiredDocuments =\n  documentRequirements[application.customer_type];\n\nconst submittedDocuments = application.documents;\n\nconst missingDocuments = requiredDocuments.filter(\n  document => !submittedDocuments.includes(document)\n);\n\nreturn [{\n  json: {\n    ...application,\n    required_documents: requiredDocuments,\n    missing_documents: missingDocuments,\n    documents_complete: missingDocuments.length === 0\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1152,
+          -96
+        ],
+        "id": "af0e49d5-0be1-4740-801d-4e65592ae946",
+        "name": "verify documents"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH input AS (\n    SELECT $1::jsonb AS data\n),\nupdated AS (\n    UPDATE applications\n    SET\n        status = 'INCOMPLETE',\n        missing_documents = input.data->'missing_documents',\n        updated_at = NOW(),\n        version = version + 1\n    FROM input\n    WHERE application_id = input.data->>'application_id'\n      AND status = 'UNDER_VERIFICATION'\n    RETURNING applications.*\n),\nevent AS (\n    INSERT INTO application_events (\n        application_id,\n        event_type,\n        previous_status,\n        new_status,\n        details\n    )\n    SELECT\n        application_id,\n        'DOCUMENTS_MISSING',\n        'UNDER_VERIFICATION',\n        'INCOMPLETE',\n        jsonb_build_object(\n            'missing_documents', missing_documents,\n            'notification', 'Please submit the missing documents',\n            'recipient', email\n        )\n    FROM updated\n)\nSELECT * FROM updated;\n",
+          "options": {
+            "queryReplacement": "={{ [JSON.stringify($json)] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          1568,
+          144
+        ],
+        "id": "0273c725-df52-4dfe-a2e5-8ec64797b506",
+        "name": "Mark Application Incomplete",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: true,\n  application_id: $json.application_id,\n  status: $json.status,\n  message: \"Application received. Please submit the missing documents.\",\n  missing_documents: $json.missing_documents\n} }}",
+          "options": {
+            "responseCode": 201
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          1824,
+          144
+        ],
+        "id": "1997f705-8fcc-4fb6-9592-330eee9e12a4",
+        "name": "Notify missing documents"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst application = $input.first().json;\n\nlet riskLevel;\n\n// High-risk flag always takes priority\nif (application.high_risk_flag === true) {\n  riskLevel = 'HIGH';\n}\nelse if (application.customer_type === 'BUSINESS') {\n  riskLevel = 'MEDIUM';\n}\nelse if (\n  application.customer_type === 'INDIVIDUAL' &&\n  application.requested_product === 'SAVINGS_ACCOUNT'\n) {\n  riskLevel = 'LOW';\n}\nelse {\n  throw new Error('Unsupported risk classification');\n}\n\nreturn [{\n  json: {\n    ...application,\n    risk_level: riskLevel\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1552,
+          -112
+        ],
+        "id": "63234df3-0273-49e0-9066-d6aaab603ae5",
+        "name": "Risk Assessment"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst application = $input.first().json;\n\nconst approvalPolicies = {\n  LOW: [\n    'OPERATIONS_EXECUTIVE'\n  ],\n  MEDIUM: [\n    'OPERATIONS_MANAGER'\n  ],\n  HIGH: [\n    'OPERATIONS_MANAGER',\n    'COMPLIANCE_OFFICER'\n  ]\n};\n\nconst requiredApprovals =\n  approvalPolicies[application.risk_level];\n\nreturn [{\n  json: {\n    ...application,\n    required_approvals: requiredApprovals,\n    completed_approvals: [],\n    current_approver: requiredApprovals[0]\n  }\n}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1824,
+          -128
+        ],
+        "id": "193ddc55-2a4c-414d-8959-8f08918b117b",
+        "name": "Assign Approvers"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ {\n  success: true,\n  message: \"Application submitted successfully and routed for approval\",\n  application_id: $json.application_id,\n  status: $json.status,\n  risk_level: $json.risk_level,\n  required_approvals: $json.required_approvals,\n  current_approver: $json.current_approver\n} }}",
+          "options": {
+            "responseCode": 201
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          2352,
+          -128
+        ],
+        "id": "50b49ab8-1761-4598-92d5-205aa84be997",
+        "name": "Application Submitted"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "\nWITH input AS (\n    SELECT $1::jsonb AS data\n),\nupdated AS (\n    UPDATE applications\n    SET\n        status = 'PENDING_APPROVAL',\n        risk_level = input.data->>'risk_level',\n        missing_documents = '[]'::jsonb,\n        required_approvals = input.data->'required_approvals',\n        completed_approvals = '[]'::jsonb,\n        current_approver = input.data->>'current_approver',\n        updated_at = NOW(),\n        version = version + 1\n    FROM input\n    WHERE application_id = input.data->>'application_id'\n      AND status = 'UNDER_VERIFICATION'\n    RETURNING applications.*\n),\nevent AS (\n    INSERT INTO application_events (\n        application_id,\n        event_type,\n        previous_status,\n        new_status,\n        details\n    )\n    SELECT\n        application_id,\n        'APPROVAL_ASSIGNED',\n        'UNDER_VERIFICATION',\n        'PENDING_APPROVAL',\n        jsonb_build_object(\n            'risk_level', risk_level,\n            'required_approvals', required_approvals,\n            'current_approver', current_approver\n        )\n    FROM updated\n)\nSELECT * FROM updated;\n",
+          "options": {
+            "queryReplacement": "={{ [JSON.stringify($json)] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.9,
+        "position": [
+          2080,
+          -128
+        ],
+        "id": "6aaa84fb-f79a-40be-b375-a8e7896a1f96",
+        "name": "Route for approval",
+        "credentials": {
+          "postgres": {
+            "id": "ODszYyNcyjGCHQ13",
+            "name": "Melento PostgreSQL"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Application Receiver": {
+        "main": [
+          [
+            {
+              "node": "Validate Application",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Application": {
+        "main": [
+          [
+            {
+              "node": "Is Valid",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Valid": {
+        "main": [
+          [
+            {
+              "node": "Register Application",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Reject Invalid Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Register Application": {
+        "main": [
+          [
+            {
+              "node": "Is Registered?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Registered?": {
+        "main": [
+          [
+            {
+              "node": "Verification",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Reject Duplicate Entry",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Verification": {
+        "main": [
+          [
+            {
+              "node": "verify documents",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "verify documents": {
+        "main": [
+          [
+            {
+              "node": "complete documents",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "complete documents": {
+        "main": [
+          [
+            {
+              "node": "Risk Assessment",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Mark Application Incomplete",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mark Application Incomplete": {
+        "main": [
+          [
+            {
+              "node": "Notify missing documents",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Risk Assessment": {
+        "main": [
+          [
+            {
+              "node": "Assign Approvers",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Assign Approvers": {
+        "main": [
+          [
+            {
+              "node": "Route for approval",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Route for approval": {
+        "main": [
+          [
+            {
+              "node": "Application Submitted",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "b6f02f75-080f-42c8-949a-53d9071af1f1",
+    "activeVersionId": "b6f02f75-080f-42c8-949a-53d9071af1f1",
+    "versionCounter": 153,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "versionMetadata": {
+      "name": "WF01 Customer Onboarding ",
+      "description": ""
+    }
+  }
+]

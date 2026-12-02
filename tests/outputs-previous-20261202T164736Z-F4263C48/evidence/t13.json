@@ -1,0 +1,88 @@
+{
+  "test_id": "T13",
+  "title": "Duplicate approval decision",
+  "expected": "409 and no duplicate approval event",
+  "status": "FAIL",
+  "duration_ms": 288.01,
+  "error": "duplicate approval expected 409, got 400",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/applications",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T13",
+        "customer_name": "Integration Test Customer",
+        "email": "integration.test@example.invalid",
+        "mobile": "9000000000",
+        "customer_type": "INDIVIDUAL",
+        "pan_number": "ABCDE1234F",
+        "requested_product": "SAVINGS_ACCOUNT",
+        "documents": [
+          "PAN",
+          "AADHAAR"
+        ],
+        "high_risk_flag": false
+      },
+      "http_status": 201,
+      "response": {
+        "success": true,
+        "message": "Application submitted successfully and routed for approval",
+        "application_id": "IT-20261202T164736Z-F4263C48-T13",
+        "status": "PENDING_APPROVAL",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": "OPERATIONS_EXECUTIVE"
+      },
+      "raw_response": null,
+      "duration_ms": 76.42
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T13",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 200,
+      "response": {
+        "success": true,
+        "application_id": "IT-20261202T164736Z-F4263C48-T13",
+        "status": "APPROVED",
+        "risk_level": "LOW",
+        "required_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "completed_approvals": [
+          "OPERATIONS_EXECUTIVE"
+        ],
+        "current_approver": null,
+        "decision_reason": "Verified by integration test",
+        "message": "Approval decision recorded successfully"
+      },
+      "raw_response": null,
+      "duration_ms": 55.81
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:5678/webhook/onboarding/approvals",
+      "payload": {
+        "application_id": "IT-20261202T164736Z-F4263C48-T13",
+        "approver_role": "OPERATIONS_EXECUTIVE",
+        "decision": "APPROVED",
+        "reason": "Verified by integration test"
+      },
+      "http_status": 400,
+      "response": {
+        "success": false,
+        "message": "Invalid approval request"
+      },
+      "raw_response": null,
+      "duration_ms": 47.05
+    }
+  ],
+  "database": {}
+}
